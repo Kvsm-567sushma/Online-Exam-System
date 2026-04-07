@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Question | Smart Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* 1. Global & Background Setup (Matching Admin Dashboard) */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent-pink: #ec4899;
+            --accent-purple: #8b5cf6;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --input-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top left, #4a148c, #000000), 
+                        url('https://wallpaper-house.com/data/out/10/wallpaper2you_373087.jpg');
+            background-blend-mode: overlay;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 2. Glass Container */
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            width: 100%;
+            max-width: 550px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 26px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .exam-badge {
+            display: inline-block;
+            background: rgba(236, 72, 153, 0.15);
+            color: var(--accent-pink);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        /* 3. Form Styling */
+        label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+            margin-top: 20px;
+            color: var(--accent-pink);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-pink);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.2);
+        }
+
+        /* Styling for dropdown options */
+        select option {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .mcq-option-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* 4. Buttons */
+        button[type="submit"] {
+            margin-top: 35px;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            color: white;
+            border: none;
+            border-radius: 35px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(236, 72, 153, 0.5);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--accent-pink);
+        }
+
+        /* Animations */
+        #mcqBox, #descBox {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Add New Question</h2>
+        <span class="exam-badge"><i class="fas fa-file-alt"></i> {{ exam.name }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_question', exam_id=exam.id) }}">
+
+        <label for="question">Question Statement</label>
+        <input type="text" name="question" id="question" placeholder="Enter your question here..." required>
+
+        <label for="qtype">Question Type</label>
+        <select name="question_type" id="qtype" onchange="toggleFields()" required>
+            <option value="">-- Select Type --</option>
+            <option value="descriptive">Descriptive (Long Answer)</option>
+            <option value="mcq">MCQ (Multiple Choice)</option>
+        </select>
+
+        <div id="descBox" style="display:none;">
+            <label>Model Correct Answer</label>
+            <textarea name="desc_correct_answer" rows="4" placeholder="Enter the expected key points for grading..."></textarea>
+        </div> 
+
+        <div id="mcqBox" style="display:none;">
+            <div class="mcq-option-group">
+                <div>
+                    <label>Option 1</label>
+                    <input type="text" name="option1" placeholder="Choice A">
+                </div>
+                <div>
+                    <label>Option 2</label>
+                    <input type="text" name="option2" placeholder="Choice B">
+                </div>
+                <div>
+                    <label>Option 3</label>
+                    <input type="text" name="option3" placeholder="Choice C">
+                </div>
+                <div>
+                    <label>Option 4</label>
+                    <input type="text" name="option4" placeholder="Choice D">
+                </div>
+            </div>
+
+            <label>Correct Choice</label>
+            <select name="correct_answer">
+                <option value="">-- Select Correct Option --</option>
+                <option value="1">Option 1</option>
+                <option value="2">Option 2</option>
+                <option value="3">Option 3</option>
+                <option value="4">Option 4</option>
+            </select>
+        </div>
+
+        <button type="submit">
+            <i class="fas fa-save"></i> Save Question
+        </button>
+        
+    </form>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+        <i class="fas fa-chevron-left"></i> Back to Admin Dashboard
+    </a>
+</div>
+
+<script>
+function toggleFields() {
+    const type = document.getElementById("qtype").value;
+    const mcqBox = document.getElementById("mcqBox");
+    const descBox = document.getElementById("descBox");
+
+    // Use a small fade/reset logic
+    if (type === "mcq") {
+        mcqBox.style.display = "block";
+        descBox.style.display = "none";
+        descBox.querySelector('textarea').disabled = true;
+        mcqBox.querySelectorAll('input, select').forEach(el => el.disabled = false);
+    } else if (type === "descriptive") {
+        mcqBox.style.display = "none";
+        descBox.style.display = "block";
+        mcqBox.querySelectorAll('input, select').forEach(el => el.disabled = true);
+        descBox.querySelector('textarea').disabled = false;
+    } else {
+        mcqBox.style.display = "none";
+        descBox.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>

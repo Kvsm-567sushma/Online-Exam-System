@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="result-card">
+        <div class="result-header">
+            <div class="icon-box">
+                <span class="chart-icon">🏆</span>
+            </div>
+            <h2 class="result-title">Exam Performance</h2>
+            <p class="result-subtitle">Review your assessment summary below</p>
+        </div>
+
+        <div class="result-body">
+            {% if result %}
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Exam Name</span>
+                        <span class="value">{{ exam.name }}</span>
+                    </div>
+                    
+                    <div class="score-circle">
+                        <div class="score-content">
+                            <span class="score-value">{{ result.marks }} / {{ total_questions }}</span>
+                            <span class="score-label">Correct Answers</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Accuracy</span>
+                            <span>{{ (result.marks / total_questions * 100) | round(1) }}%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: {{ (result.marks / total_questions * 100) }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-badge">
+                        Completed Successfully
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No results found for this session.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="result-footer">
+            <a href="{{ url_for('student_dashboard') }}" class="glass-btn">
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* 1. Force everything else to be transparent */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Target common wrapper classes that often have white backgrounds */
+    .container, .wrapper, .main-content, #content, .page-bg {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Remove the horizontal line and box from the base template */
+    hr, .top-line, .header-border {
+        display: none !important;
+    }
+
+    /* 2. Apply Background to Body */
+    body {
+        font-family: 'Poppins', sans-serif;
+        /* We use 'fixed' and 'cover' to ensure the image stays put and fills the screen */
+        background-image: radial-gradient(circle at top left, rgba(74, 20, 140, 0.9), rgba(0, 0, 0, 0.9)), 
+                          url('https://wallpaper-house.com/data/out/10/wallpaper2you_373087.jpg');
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        color: white;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    /* 2. The Glass Card */
+    .result-card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        width: 100%;
+        max-width: 500px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .result-header { padding: 40px 30px 20px; }
+    .icon-box { font-size: 50px; margin-bottom: 15px; }
+    .result-title { font-size: 28px; letter-spacing: 1px; margin-bottom: 5px; }
+    .result-subtitle { font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+
+    .result-body { padding: 20px 40px; }
+    .info-item { margin-bottom: 25px; }
+    .label { display: block; font-size: 12px; text-transform: uppercase; color: #ec4899; font-weight: 700; letter-spacing: 1px; margin-bottom: 5px; }
+    .value { font-size: 20px; font-weight: 500; }
+
+    /* 3. The Score Circle (Adjusted for Ratio) */
+    .score-circle {
+        width: 180px; /* Slightly wider to fit the text */
+        height: 180px;
+        border: 4px solid #ec4899;
+        border-radius: 50%;
+        margin: 0 auto 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(236, 72, 153, 0.1);
+        box-shadow: 0 0 30px rgba(236, 72, 153, 0.3);
+    }
+
+    .score-value {
+        display: block;
+        font-size: 32px; /* Smaller font to fit "X / Y" */
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .score-label {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* 4. Progress Bar Styling */
+    .progress-container {
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 8px;
+        color: rgba(255,255,255,0.8);
+    }
+    .progress-bar-bg {
+        width: 100%;
+        height: 8px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ec4899, #8b5cf6);
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+    }
+
+    .status-badge {
+        background: rgba(34, 197, 94, 0.2);
+        color: #4ade80;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-size: 14px;
+        display: inline-block;
+        border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    /* 5. Footer & Buttons */
+    .result-footer { padding: 10px 40px 40px; }
+    .glass-btn {
+        display: block;
+        background: linear-gradient(135deg, #e63fc1, #4a148c);
+        color: white;
+        text-decoration: none;
+        padding: 15px;
+        border-radius: 35px;
+        font-weight: 600;
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(230, 63, 193, 0.2);
+    }
+    .glass-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(230, 63, 193, 0.4);
+    }
+</style>
+{% endblock %}

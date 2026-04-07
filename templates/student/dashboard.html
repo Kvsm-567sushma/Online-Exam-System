@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="card">
+        <div class="dashboard-header">
+            <div class="header-info">
+                <h2>Student Dashboard</h2>
+                <p style="text-align: center; color: rgba(255,255,255,0.7); margin-top: -20px; margin-bottom: 20px;">
+                    Welcome back! Select an exam to begin.
+                </p>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <h3 style="color: #ec4899; margin-bottom: 20px; font-size: 18px;">Available Exams</h3>
+
+            {% if exams %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Exam Name</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for exam in exams %}
+                        <tr>
+                            <td data-label="Exam Name"><strong>{{ exam.name }}</strong></td>
+                            <td data-label="Duration">
+                                <span class="duration-badge">{{ exam.duration }} Minutes</span>
+                            </td>
+                            <td data-label="Action">
+                                <a href="{{ url_for('student_exam', exam_id=exam.id) }}" class="start-exam-btn">
+                                    Start Exam
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No exams available right now.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </div>
+</div>
+
+<style>
+    /* 1. REMOVE THE TOP LINE & EXTRA BOXES */
+    hr, br { display: none !important; }
+    /* 1. Reset everything to be transparent by default */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* 2. Fix the Body - This is the only place the background should live */
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        /* Using your preferred vibrant background */
+        background: radial-gradient(circle at top left, #4a148c, #000000), 
+                    url('https://wallpaper-house.com/data/out/10/wallpaper2you_373087.jpg') ;
+        background-blend-mode: overlay;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+    }
+
+    /* 3. This kills the "White Box" from base.html */
+    main, .container, .wrapper, .content-wrapper {
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: transparent !important; /* Forces this layer to be clear */
+    }
+
+    /* 4. The Glassmorphism Card (Now truly floating) */
+    .card {
+        background: rgba(255, 255, 255, 0.1); 
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        width: 100%;
+        max-width: 800px;
+        padding: 40px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        color: #ffffff;
+        z-index: 10;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 28px;
+        color: #ffffff;
+    }
+
+    /* 5. Table - Transparent rows */
+    .table-container {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: rgba(255, 255, 255, 0.1);
+        text-align: left;
+        padding: 18px;
+        color: #ec4899;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    td {
+        padding: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .duration-badge {
+        color: #ec4899;
+        font-weight: 600;
+    }
+
+    /* 6. Buttons */
+    .start-exam-btn {
+        display: inline-block;
+        padding: 10px 24px;
+        background: #e63fc1;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: 0.3s;
+        border: none;
+        box-shadow: 0 4px 15px rgba(230, 63, 193, 0.3);
+    }
+
+    .start-exam-btn:hover {
+        background: #ec4899;
+        box-shadow: 0 0 20px rgba(236, 72, 153, 0.6);
+        transform: translateY(-2px);
+    }
+
+    .logout-link {
+        display: block;
+        text-align: center;
+        margin-top: 25px;
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+    .logout-link:hover {
+        color: #ec4899;
+    }
+</style>
+{% endblock %}

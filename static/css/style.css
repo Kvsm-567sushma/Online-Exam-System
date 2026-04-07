@@ -1,0 +1,32 @@
+body {
+    background-image: url('../images/background.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    height: 100vh;
+}
+
+h2 {
+    color: white;
+    margin-top: 50px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    background-color: rgba(0, 123, 255, 0.8);
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: rgba(0, 123, 255, 1);
+} 
+
+

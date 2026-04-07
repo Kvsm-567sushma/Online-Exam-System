@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="card">
+        <div class="dashboard-header">
+            <div class="header-info">
+                <h2 class="exam-title">{{ exam.name }}</h2>
+                <div class="timer-wrapper">
+                    <span class="timer-label">Time Remaining:</span>
+                    <span id="timer" class="timer-count">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="proctor-section">
+            <div class="warning-badge">
+                Warnings: <span id="warnings">0</span>
+            </div>
+            <video id="video" autoplay muted playsinline class="proctor-video"></video>
+        </div>
+
+        <form method="POST" id="examForm" class="content-area">
+            {% for q in questions %}
+                <div class="question-card">
+                    <p class="question-text"><b>{{ loop.index }}.</b> {{ q.question }}</p>
+
+                    {% if q.question_type == "descriptive" %}
+                        <textarea
+                            name="answer_{{ q.id }}"
+                            class="desc-input"
+                            placeholder="Type your answer here..."
+                            required
+                        ></textarea>
+
+                    {% elif q.question_type == "mcq" %}
+                            <div class="mcq-grid">
+                                {% for option in q.choice_list %}
+                                    <label class="mcq-option">
+                                        <input type="radio" name="answer_{{ q.id }}" value="{{ loop.index0 }}" required>
+                                        <div class="option-content">
+                                            <span class="radio-custom"></span>
+                                            <span class="option-text">{{ option }}</span>
+                                        </div>
+                                    </label>
+                                {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">Submit Final Exam</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* 1. REMOVE THE TOP LINE & EXTRA BOXES */
+    hr, br { display: none !important; }
+    /* 1. Reset and Background (Matching Student Dashboard) */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #4a148c, #000000), 
+                    url('https://wallpaper-house.com/data/out/10/wallpaper2you_373087.jpg');
+        background-blend-mode: overlay;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        font-family: 'Poppins', sans-serif;
+    }
+    /* 3. This kills the "White Box" from base.html */
+    main, .container, .wrapper, .content-wrapper {
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+    /* 2. The Glass Card Container */
+    .card {
+        background: rgba(255, 255, 255, 0.08); 
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        width: 100%;
+        max-width: 900px;
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        color: #ffffff;
+    }
+
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 20px;
+    }
+
+    .exam-title {
+        font-size: 28px;
+        letter-spacing: 1px;
+        color: #ffffff;
+        margin-bottom: 10px;
+    }
+
+    .timer-count {
+        color: #ec4899;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    /* 3. Proctoring UI */
+    .proctor-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .proctor-video {
+        border: 2px solid #ec4899;
+        border-radius: 12px;
+        width: 160px;
+        height: 120px;
+        object-fit: cover;
+        background: black;
+    }
+
+    .warning-badge {
+        background: rgba(236, 72, 153, 0.2);
+        color: #ec4899;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        border: 1px solid #ec4899;
+    }
+
+    /* 4. Question Styling */
+    .question-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border-left: 4px solid #ec4899;
+    }
+
+    .question-text {
+        font-size: 18px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    /* MCQ Specifics */
+    .option-label {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        border: 1px solid transparent;
+    }
+
+    .option-label:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(236, 72, 153, 0.5);
+    }
+
+    .option-text {
+        margin-left: 10px;
+    }
+
+    /* Descriptive Inputs */
+    .desc-input {
+        width: 100%;
+        min-height: 120px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: white;
+        padding: 15px;
+        font-family: inherit;
+        resize: vertical;
+    }
+
+    .desc-input:focus {
+        outline: none;
+        border-color: #ec4899;
+    }
+
+    /* 5. Submit Button (Matching your Dashboard pink/purple) */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: rgb(230, 63, 193);
+        color: #ffffff;
+        border: none;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        background: #ec4899;
+        box-shadow: 0 0 20px rgba(236, 72, 153, 0.6);
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+    let totalSeconds = {{ exam.duration }} * 60;
+    const timerElement = document.getElementById("timer");
+    const form = document.getElementById("examForm");
+
+    function updateTimer() {
+        let minutes = Math.floor(totalSeconds / 60);
+        let seconds = totalSeconds % 60;
+        timerElement.textContent = String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+
+        if (totalSeconds <= 0) {
+            alert("Time is up! Exam will be submitted automatically.");
+            form.submit();   
+        }
+        totalSeconds--;
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+
+// let mediaRecorder;
+// let recordedChunks = [];
+
+// // Start camera + mic recording
+// navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+// .then(stream => {
+
+//     const videoElement = document.getElementById("video");
+//     videoElement.srcObject = stream;
+
+//     mediaRecorder = new MediaRecorder(stream);
+
+//     mediaRecorder.ondataavailable = function(event) {
+//         if (event.data.size > 0) {
+//             recordedChunks.push(event.data);
+//         }
+//     };
+
+//     mediaRecorder.start();
+//     console.log("Recording started...");
+
+//     // When exam form submits
+//     const form = document.getElementById("examForm");
+
+//     form.addEventListener("submit", function(e) {
+//          e.preventDefault();
+//         mediaRecorder.stop();
+//     });
+
+//     mediaRecorder.onstop = async function() {
+//         const blob = new Blob(recordedChunks, { type: "video/webm" });
+
+//         let formData = new FormData();
+//         formData.append("video", blob);
+//         formData.append("exam_id", "{{ exam.id }}");
+//         try {
+//             await fetch("/upload_video", {
+//                 method: "POST",
+//                 body: formData
+//             });
+//             console.log("Video uploaded successfully");
+//             // 🔥 NOW submit exam answers
+//             form.submit();
+//         } catch (error) {
+//                 console.error("Upload failed", error);
+//                 alert("Video upload failed. Please try again.");
+//         }   
+
+//     };
+
+// })
+// .catch(error => {
+//     alert("Camera & Microphone permission required!");
+//     console.error(error);
+// });
+
+
+
+let mediaRecorder;
+let recordedChunks = [];
+
+async function startProctoring() {
+    try {
+
+        // 🔥 Capture screen
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: true
+        });
+
+        // 🔥 Capture webcam
+        const camStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        });
+
+        // Show webcam preview
+        const videoElement = document.getElementById("video");
+        videoElement.srcObject = camStream;
+
+        // 🔥 Combine screen + mic audio
+        const combinedStream = new MediaStream([
+            ...screenStream.getVideoTracks(),
+            ...camStream.getAudioTracks()
+        ]);
+
+        mediaRecorder = new MediaRecorder(combinedStream);
+
+        mediaRecorder.ondataavailable = function(event) {
+            if (event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.start();
+        console.log("Screen + Camera recording started");
+
+        const form = document.getElementById("examForm");
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            mediaRecorder.stop();
+        });
+
+        mediaRecorder.onstop = async function() {
+
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+
+            let formData = new FormData();
+            formData.append("video", blob);
+            formData.append("exam_id", "{{ exam.id }}");
+
+            await fetch("/upload_video", {
+                method: "POST",
+                body: formData
+            });
+
+            form.submit();
+        };
+
+    } catch (error) {
+        alert("Screen & Camera permission required!");
+        console.error(error);
+    }
+}
+
+startProctoring();
+
+
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+<script src="{{ url_for('static', filename='js/proctor.js') }}"></script>
+{% endblock %}

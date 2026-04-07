@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About SmartExam | Our Mission</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: url('https://www.pixelstalk.net/wp-content/uploads/2016/05/Vista-Blue-And-Purple-Aurora-HD-Desktop.jpg');
+            color: white;
+            padding: 50px 10%;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        h1 { font-size: 3rem; margin-bottom: 20px; color: #c731cc; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        /* Glassmorphism Card Style */
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .info-card i { font-size: 2rem; color: #FFC107; margin-bottom: 20px; }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 40px;
+            color: #5D87FF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('home') }}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        
+        <h1>About Smart Exam</h1>
+        <p>Providing the next generation of academic integrity and seamless testing experiences.</p>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Secure Proctoring</h3>
+                <p>Our intelligent system logs violations in real-time to ensure exam integrity.</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Instant Results</h3>
+                <p>Automated grading for MCQs and descriptive analysis for quick feedback.</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-user-graduate"></i>
+                <h3>Student Centric</h3>
+                <p>An easy-to-use portal designed to help students focus on what matters: their exams.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

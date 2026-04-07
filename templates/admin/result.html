@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-bg">
+    <div class="results-card">
+        <div class="results-header">
+            <div class="header-info">
+                <h2><i class="fas fa-chart-bar" style="color: var(--accent-pink); margin-right: 10px;"></i>All Exam Results</h2>
+                <p>Review student performance and manage academic records.</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="dashboard-btn">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+        </div>
+
+        <div class="content-area">
+            {% if results %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Exam Name</th>
+                            <th>Score</th>
+                            <th>Total Questions</th>
+                            <th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r, u, e in results %}
+                        
+
+                        <tr>
+                            <td>
+                                <div class="user-pill">
+                                    <span class="avatar">{{ u.username[0]|upper }}</span>
+                                    <span class="username-text">{{ u.username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="exam-name-text">{{ e.name }}</span>
+                            </td>
+                            <td>
+                                {# Displays only the student's earned marks #}
+                                <span class="score-val" style="color: var(--success-green); font-weight: 700; font-size: 16px;">
+                                    {{ r.marks }}
+                                </span>
+                            </td>
+                            <td>
+                                {# Displays the calculated total questions #}
+                                
+                                <span class="exam-name-text">{{ r.total_questions if r.total_questions else e.questions|length }}</span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_result', result_id=r.id) }}" onsubmit="return confirm('Delete this record?');">
+                                    <button class="delete-btn-text" title="Delete Record">
+                                        <i class="fas fa-trash-alt"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list fa-3x"></i>
+                <p>No results available yet. Once students finish exams, they will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* 1. Force everything else to be transparent */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Target common wrapper classes that often have white backgrounds */
+    .container, .wrapper, .main-content, #content, .page-bg {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Remove the horizontal line and box from the base template */
+    hr, .top-line, .header-border {
+        display: none !important;
+    }
+
+    /* 2. Apply Background to Body */
+    body {
+        font-family: 'Poppins', sans-serif;
+        /* We use 'fixed' and 'cover' to ensure the image stays put and fills the screen */
+        background-image: radial-gradient(circle at top left, rgba(74, 20, 140, 0.9), rgba(0, 0, 0, 0.9)), 
+                          url('https://wallpaper-house.com/data/out/10/wallpaper2you_373087.jpg');
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        color: white;
+    }
+
+    /* 1. Theme Variables & Global Setup */
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.15);
+        --accent-pink: #ec4899;
+        --accent-purple: #8b5cf6;
+        --text-main: #ffffff;
+        --text-muted: rgba(255, 255, 255, 0.6);
+        --success-green: #4ade80;
+    }
+
+    .page-bg {
+        min-height: 100vh;
+        width: 100%;
+        
+        background-blend-mode: overlay;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* 2. Floating Glass Card */
+    .results-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        width: 100%;
+        max-width: 1000px;
+        border-radius: 30px;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* 3. Header Section */
+    .results-header {
+        padding: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--glass-border);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .header-info h2 {
+        margin: 0;
+        font-size: 28px;
+        color: var(--text-main);
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .header-info p {
+        margin: 8px 0 0;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .dashboard-btn {
+        background: transparent;
+        color: var(--accent-pink);
+        border: 1px solid var(--accent-pink);
+        padding: 10px 22px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dashboard-btn:hover {
+        background: var(--accent-pink);
+        color: white;
+        box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+    }
+
+    /* 4. Table Styling */
+    .content-area {
+        padding: 30px 40px;
+        flex: 1;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        color: var(--accent-pink);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    td {
+        padding: 25px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--text-main);
+    }
+
+    /* User Pill */
+    .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .username-text { font-weight: 500; font-size: 15px; }
+    .exam-name-text { color: var(--text-muted); font-size: 15px; }
+
+    /* Score Progress Bar Styling */
+    .score-container { width: 180px; }
+    
+    .score-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 8px;
+    }
+
+    .score-val { font-weight: 700; color: var(--success-green); font-size: 16px; }
+    .score-val small { color: var(--text-muted); font-weight: 400; }
+    .percentage-label { font-size: 12px; color: var(--text-muted); }
+
+    .progress-bar-bg {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(to right, var(--success-green), #22c55e);
+        box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+    }
+
+    /* Action Buttons */
+    .delete-btn-text {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    padding: 8px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between icon and text */
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.delete-btn-text i {
+    font-size: 13px;
+}
+
+.delete-btn-text:hover {
+    background: #ef4444;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+}
+
+    .empty-state {
+        text-align: center;
+        padding: 100px 0;
+        color: var(--text-muted);
+    }
+
+    .empty-state i { margin-bottom: 20px; opacity: 0.2; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

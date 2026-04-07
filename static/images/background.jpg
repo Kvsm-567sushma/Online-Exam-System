@@ -1,0 +1,1 @@
+background-image: url('{{ url_for('static', filename='images/home_bg.jpg') }}');
